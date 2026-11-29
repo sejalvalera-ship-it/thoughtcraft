@@ -1,0 +1,183 @@
+{
+  "project": "examples/generic-examples/example-author/projects/feature-fatigue",
+  "renderedAt": "2026-11-29T11:14:36.973Z",
+  "pass": true,
+  "palette": {
+    "name": "sage-and-clay",
+    "problem": "#B65A3F",
+    "fix": "#2F5D50",
+    "neutral": "#D3CDC1",
+    "bg": "#F4F1EA"
+  },
+  "layout": [],
+  "popout_before": {
+    "problem": [
+      {
+        "cells": 51,
+        "y": 80
+      },
+      {
+        "cells": 38,
+        "y": 480
+      },
+      {
+        "cells": 25,
+        "y": 720
+      }
+    ],
+    "fix": [
+      {
+        "cells": 61,
+        "y": 160
+      },
+      {
+        "cells": 43,
+        "y": 440
+      },
+      {
+        "cells": 324,
+        "y": 1220
+      }
+    ],
+    "pass": true
+  },
+  "popout_after": {
+    "problem": [
+      {
+        "cells": 51,
+        "y": 80
+      },
+      {
+        "cells": 37,
+        "y": 480
+      }
+    ],
+    "fix": [
+      {
+        "cells": 61,
+        "y": 160
+      },
+      {
+        "cells": 3,
+        "y": 400
+      },
+      {
+        "cells": 58,
+        "y": 400
+      },
+      {
+        "cells": 13,
+        "y": 720
+      },
+      {
+        "cells": 44,
+        "y": 840
+      },
+      {
+        "cells": 324,
+        "y": 1220
+      }
+    ],
+    "pass": true
+  },
+  "motion": {
+    "starts": [
+      {
+        "id": "hero",
+        "t": 0.32
+      },
+      {
+        "id": "f0",
+        "t": 1.64
+      },
+      {
+        "id": "hero",
+        "t": 2.2
+      },
+      {
+        "id": "f1",
+        "t": 2.76
+      },
+      {
+        "id": "hero",
+        "t": 3.44
+      },
+      {
+        "id": "f2",
+        "t": 3.92
+      },
+      {
+        "id": "hero",
+        "t": 4.56
+      },
+      {
+        "id": "f3",
+        "t": 5.08
+      },
+      {
+        "id": "hero",
+        "t": 5.64
+      },
+      {
+        "id": "f4",
+        "t": 6.24
+      },
+      {
+        "id": "hero",
+        "t": 6.88
+      },
+      {
+        "id": "hero",
+        "t": 7.36
+      }
+    ],
+    "clashes": []
+  },
+  "colourblind": [
+    {
+      "type": "protan",
+      "pair": "problem / fix",
+      "dE": 22
+    },
+    {
+      "type": "protan",
+      "pair": "problem / neutral",
+      "dE": 43
+    },
+    {
+      "type": "protan",
+      "pair": "fix / neutral",
+      "dE": 44.9
+    },
+    {
+      "type": "deutan",
+      "pair": "problem / fix",
+      "dE": 38.7
+    },
+    {
+      "type": "deutan",
+      "pair": "problem / neutral",
+      "dE": 42.3
+    },
+    {
+      "type": "deutan",
+      "pair": "fix / neutral",
+      "dE": 48.1
+    },
+    {
+      "type": "tritan",
+      "pair": "problem / fix",
+      "dE": 77.2
+    },
+    {
+      "type": "tritan",
+      "pair": "problem / neutral",
+      "dE": 61
+    },
+    {
+      "type": "tritan",
+      "pair": "fix / neutral",
+      "dE": 53.1
+    }
+  ]
+}

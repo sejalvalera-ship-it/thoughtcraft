@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+
+# author workspaces are private: keep them out of the public toolkit (see docs/author-brand-setup.md)
+workspaces/*
+!workspaces/README.md
+
+# generated per render
+**/frames/
+**/tokens.css
+**/author.js
+design-templates/*/exports/
