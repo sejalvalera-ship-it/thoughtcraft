@@ -1,0 +1,21 @@
+{
+  "name": "thoughtcraft",
+  "version": "0.2.0",
+  "description": "From expertise to visual influence: editorial LinkedIn infographics from articles, built by coding agents.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "preview": "node renderer/preview.mjs",
+    "still": "node renderer/capture.mjs",
+    "render": "node renderer/export.mjs",
+    "new:author": "node scripts/new-author.mjs",
+    "new:project": "node scripts/new-project.mjs",
+    "sources": "python3 scripts/check_sources.py",
+    "test": "node tests/layout/run.mjs && python3 tests/content/test_sources.py"
+  },
+  "dependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}
