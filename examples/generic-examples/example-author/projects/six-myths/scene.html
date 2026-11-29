@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ThoughtCraft · comparison</title>
+<!--
+  ThoughtCraft template: comparison (problem → fix rows with a before/after work lane) · 1080 × 1350 · see TEMPLATE.md
+  Edit the CONTENT block below. Colours and fonts come from the author's tokens.json (generated tokens.css),
+  the byline from author.js. Do not hard-code colours or the author's name here.
+-->
+<link rel="stylesheet" href="/components/typography/fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+  #board{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  #content{position:absolute;inset:0;display:flex;flex-direction:column;padding:38px 44px 0}
+
+  .top{display:flex;justify-content:space-between;align-items:center}
+  .byline{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
+  .byline [data-author="initials"]{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;display:grid;place-items:center}
+  .byline [data-author="publication"]{font-weight:400;color:var(--muted)}
+  .byline [data-author="publication"]:before{content:"· "}
+  .kicker{font-size:15px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  h1{text-align:center;font-family:var(--serif);font-size:84px;line-height:1;font-weight:700;letter-spacing:-.025em;margin-top:18px}
+  h1 .l{display:block}
+  h1 .a{color:var(--problem)}
+  h1 em{font-style:italic;font-weight:600;color:var(--fix)}
+  .dek{text-align:center;font-size:25px;color:var(--muted);margin-top:14px}
+
+  .hero{position:relative;height:360px;margin-top:24px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;
+    box-shadow:0 18px 34px -26px rgba(20,22,28,.45);flex:none}
+  .hhead{position:absolute;left:24px;right:24px;top:20px;height:40px}
+  .status{position:absolute;left:0;top:0;font-size:22px;font-weight:700;border-radius:999px;padding:6px 16px 6px 34px;white-space:nowrap}
+  .status:before{content:"";position:absolute;left:15px;top:50%;margin-top:-5px;width:10px;height:10px;border-radius:50%;background:currentColor}
+  .st-a{color:var(--problem-deep);background:var(--problem-soft)}
+  .st-b{color:var(--fix-deep);background:var(--fix-soft)}
+  .tag{position:absolute;right:0;top:9px;font-size:15px;font-style:italic;color:var(--muted)}
+  .zl{position:absolute;top:80px;width:266px;display:flex;align-items:baseline;justify-content:center;gap:12px}
+  .zl span{font-size:22px;font-weight:600;color:var(--muted)}
+  .zl b{display:inline-block;font-family:var(--serif);font-size:46px;font-weight:700;line-height:1;min-width:30px;text-align:center}
+  #lane{position:absolute;left:24px;top:152px;width:944px;height:120px}
+  .pipe{position:absolute;left:306px;top:-10px;width:332px;height:140px;border:2.5px dashed var(--problem);border-radius:18px}
+  .gate{position:absolute;left:0;right:0;top:-17px;margin:auto;width:max-content;font-size:22px;font-weight:700;color:var(--on-fix);background:var(--fix);border-radius:8px;padding:2px 12px;line-height:1.3}
+  .tk{position:absolute;left:0;top:0;width:50px;height:50px;border-radius:11px;border:2px solid var(--neutral);background:var(--card);will-change:transform}
+  .tk.hot{background:var(--problem);border-color:var(--problem)}
+  .tk.flow{background:var(--fix);border-color:var(--fix)}
+  .tk.done{background:var(--fix-soft);border-color:var(--fix-soft)}
+  .tk.done:after{content:"";position:absolute;left:15px;top:11px;width:14px;height:22px;border:solid var(--fix);border-width:0 4px 4px 0;transform:rotate(45deg)}
+  .note{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-family:var(--serif);font-style:italic;font-weight:500;font-size:27px}
+
+  .heads{display:grid;grid-template-columns:46px 1fr 56px 1fr;margin-top:22px;padding:0 20px;font-size:15px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .heads span:nth-child(2){grid-column:2} .heads span:nth-child(3){grid-column:4}
+  .rows{display:flex;flex-direction:column;gap:8px;margin-top:8px;flex:1;min-height:0}
+  .r{position:relative;display:grid;grid-template-columns:46px 1fr 56px 1fr;align-items:center;flex:1;max-height:72px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 20px}
+  .n{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--card);font-family:var(--serif);font-style:italic;font-size:22px;font-weight:600;display:grid;place-items:center}
+  .myth{position:relative;justify-self:start;font-size:26px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
+  .myth i{position:absolute;left:-2px;right:-2px;top:52%;height:3px;border-radius:2px;background:var(--rule);transform-origin:left center;transform:scaleX(0)}
+  .ar{width:34px;height:20px}
+  .ar path{stroke:var(--rule)}
+  .fix{justify-self:start;font-size:24px;font-weight:650;border-radius:10px;padding:5px 14px;color:var(--fix-deep);background:var(--fix-soft);white-space:nowrap}
+
+  .band{margin:20px -44px 0;background:var(--band);padding:20px 44px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex:none}
+  .band strong{display:block;font-family:var(--serif);font-style:italic;font-weight:500;color:var(--band-ink);font-size:30px;line-height:1.15}
+  .band p{color:var(--band-text);font-size:22px;margin-top:6px}
+  .band small{display:block;color:var(--band-small);font-size:15px;margin-top:6px}
+  .band .cta{flex:none;border:1.5px solid var(--band-ink);color:var(--band-ink);font-size:22px;font-weight:600;border-radius:999px;padding:9px 20px}
+</style>
+</head>
+<body>
+<div id="board"><div id="content"></div></div>
+
+<script>
+/* =================== CONTENT: edit this block =================== */
+const CONTENT = {
+  kicker: 'Research notes',
+  headline: '<span class="l"><span class="a">Factory habits</span> in.</span><span class="l"><em>Product speed</em> out.</span>',
+  dek: 'Six myths teams borrow from the factory, and the fix for each.',
+  lane: {                                        // an illustration of the argument: overloaded → flowing
+    tag: 'illustration',
+    statusBefore: '100% busy · nothing ships', statusAfter: 'WIP ≤ 3 · work flows', gate: 'WIP ≤ 3',
+    zones: ['To do', 'Doing', 'Shipped'],
+    noteBefore: 'everything started, queues pile up → delay',
+    noteAfter: '3 at a time → something ships every step',
+  },
+  heads: ['The myth', 'The fix'],
+  rows: [                                        // 3 to 6 rows: [problem, fix]
+    ['Keep teams 100% busy', 'Leave slack'],
+    ['Work in big batches', 'Ship small batches'],
+    ['Just stick to the plan', 'Re-plan as you learn'],
+    ['Start everything now', 'Limit work in progress'],
+    ['More features win', 'Build what matters'],
+    ['Get it right first time', 'Iterate fast and cheap'],
+  ],
+  takeaway: 'What fixes a factory can hurt product development.',
+  why: 'Why we fall for it: partial facts, limited focus, little time.',
+  source: 'Thomke &amp; Reinertsen, “Six Myths of Product Development,” HBR (2012) · H. Simon, bounded rationality',
+  cta: 'Save this',
+};
+/* ================================================================ */
+const L = CONTENT.lane;
+document.getElementById('content').innerHTML = `
+  <div class="top">
+    <div class="byline" data-meta><span data-author="initials"></span><span data-author="name"></span><span data-author="publication"></span></div>
+    <div class="kicker" data-meta>${CONTENT.kicker}</div>
+  </div>
+  <h1>${CONTENT.headline}</h1>
+  <p class="dek">${CONTENT.dek}</p>
+  <div class="hero" data-region="hero">
+    <div class="hhead">
+      <span class="status st-a" id="stA">${L.statusBefore}</span><span class="status st-b" id="stB">${L.statusAfter}</span>
+      <span class="tag" data-meta>${L.tag}</span>
+    </div>
+    <div class="zl" style="left:24px"><span>${L.zones[0]}</span><b id="cT"></b></div>
+    <div class="zl" style="left:330px;width:332px"><span>${L.zones[1]}</span><b id="cD"></b></div>
+    <div class="zl" style="left:702px"><span>${L.zones[2]}</span><b id="cX"></b></div>
+    <div id="lane">
+      <div class="pipe" id="pipe"><span class="gate" id="gate">${L.gate}</span></div>
+      <svg style="position:absolute;left:0;top:0;width:944px;height:120px;overflow:visible" viewBox="0 0 944 120">
+        <path d="M274 60h20m-7-7 7 7-7 7M648 60h20m-7-7 7 7-7 7" style="stroke:var(--rule)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="chev" d="M413 60h20m-7-7 7 7-7 7M513 60h20m-7-7 7 7-7 7" style="stroke:var(--fix)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="note" id="noteA" style="color:var(--problem-deep)">${L.noteBefore}</span>
+    <span class="note" id="noteB" style="color:var(--fix-deep)">${L.noteAfter}</span>
+  </div>
+  <div class="heads" data-meta><span></span><span>${CONTENT.heads[0]}</span><span>${CONTENT.heads[1]}</span></div>
+  <div class="rows">${CONTENT.rows.map(([m, f], i) => `
+    <div class="r" data-region="r${i}"><span class="n">${i + 1}</span><span class="myth">${m}<i></i></span>
+      <svg class="ar" viewBox="0 0 34 20"><path d="M2 10h26m-8-8 8 8-8 8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="fix">${f}</span></div>`).join('')}</div>
+  <div class="band">
+    <div><strong>${CONTENT.takeaway}</strong>${CONTENT.why ? `<p>${CONTENT.why}</p>` : ''}<small data-meta>${CONTENT.source}</small></div>
+    <div class="cta">${CONTENT.cta}</div>
+  </div>`;
+</script>
+<script src="author.js"></script>
+<script src="/components/animation/motion.js"></script>
+<script src="/renderer/qa/checks.js"></script>
+<script>
+const { clamp, easeIO, back, mix, token, step } = TC;
+const $ = id => document.getElementById(id);
+
+/* timing */
+const EVENTS = CONTENT.rows.length;
+const P0 = 1.6, FLOW0 = 2.8, STEP = 0.9, ROW_LAG = 0.45;
+const T_AFTER = FLOW0 + (EVENTS - 1) * STEP + ROW_LAG + 1.75, T_RESET = T_AFTER + .4, T_END = T_RESET + 1;
+const reset = t => clamp((t - T_RESET) / .5);
+
+/* work lane: tokens and their scripted moves */
+const ZX = { T: 0, D: 306, X: 678 };
+const JIT = [[-4,3,-9],[5,-2,7],[-3,4,12],[4,1,-6],[2,-4,8],[-5,2,-11],[3,-3,5],[-2,4,-8]];
+function slotPos(col, slot, mode) {
+  if (col !== 'D') { const c = slot % 4, r = slot >> 2; return { x: ZX[col] + 15 + c * 62, y: 4 + r * 62, rot: 0 }; }
+  if (mode === 'jam') { const c = slot % 4, r = slot >> 2, j = JIT[slot]; return { x: ZX.D + 36 + c * 70 + j[0], y: 4 + r * 62 + j[1], rot: j[2] }; }
+  return { x: ZX.D + 41 + slot * 100, y: 35, rot: 0 };
+}
+const CARDS = [];
+function buildLane() {
+  const lane = $('lane');
+  const card = id => { const el = document.createElement('div'); el.className = 'tk'; lane.appendChild(el); const c = { id, el, keys: [] }; CARDS.push(c); return c; };
+  const T = [0,1,2].map(i => card('T' + i)), D = [0,1,2,3,4,5,6,7].map(i => card('D' + i)), X = [card('X0')];
+  T.forEach((c, i) => c.keys.push({ t: 0, col: 'T', slot: i }));
+  D.forEach((c, i) => c.keys.push({ t: 0, col: 'D', slot: i, mode: 'jam' }));
+  X[0].keys.push({ t: 0, col: 'X', slot: 0 });
+  const todo = [...T], doing = D.slice(0, 3), done = [...X];
+  D.slice(3).forEach((c, i) => { todo.push(c); c.keys.push({ t: P0 + .1 + i * .07, col: 'T', slot: todo.length - 1 }); });
+  doing.forEach((c, i) => c.keys.push({ t: P0 + .2, col: 'D', slot: i, mode: 'flow' }));
+  for (let e = 0; e < EVENTS; e++) {
+    const te = FLOW0 + e * STEP, out = doing.shift(), inn = todo.shift();
+    done.push(out); out.keys.push({ t: te, col: 'X', slot: done.length - 1 });
+    doing.push(inn);
+    doing.forEach((c, i) => c.keys.push({ t: te + .06, col: 'D', slot: i, mode: 'flow' }));
+    todo.forEach((c, i) => c.keys.push({ t: te + .12, col: 'T', slot: i }));
+  }
+  CARDS.forEach(c => c.keys.push({ ...c.keys[0], t: T_RESET }));
+}
+function cardState(c, t) {
+  let p = slotPos(c.keys[0].col, c.keys[0].slot, c.keys[0].mode), col = c.keys[0].col;
+  for (let i = 1; i < c.keys.length; i++) {
+    const kf = c.keys[i]; if (t < kf.t) break;
+    const a = easeIO(clamp((t - kf.t) / (kf.t === T_RESET ? .5 : .34))), to = slotPos(kf.col, kf.slot, kf.mode);
+    p = { x: p.x + (to.x - p.x) * a, y: p.y + (to.y - p.y) * a, rot: p.rot + (to.rot - p.rot) * a };
+    if (a > .5) col = kf.col;
+  }
+  return { p, col };
+}
+
+let C, MYTHS, FIXES, ARROWS;
+function renderAt(t) {
+  const R = reset(t), pm = step(t, P0, .4) * (1 - R), factory = pm < .5;
+  let nT = 0, nD = 0, nX = 0;
+  CARDS.forEach((c, i) => {
+    const { p, col } = cardState(c, t);
+    const dx = col === 'D' && t > .3 && t < P0 ? 1.8 * Math.sin(t * 38 + i * 1.7) : 0;     // jam jitter: the "overloaded" cue
+    c.el.style.transform = `translate(${(p.x + dx).toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(1)}deg)`;
+    c.el.className = 'tk' + (col === 'D' ? (factory ? ' hot' : ' flow') : col === 'X' ? ' done' : '');
+    if (col === 'T') nT++; else if (col === 'D') nD++; else nX++;
+  });
+  $('cT').textContent = nT; $('cD').textContent = nD; $('cX').textContent = nX;
+  $('cD').style.color = nD > 3 ? 'var(--problem-deep)' : 'var(--fix-deep)';
+  let pulse = 0; for (let e = 0; e < EVENTS; e++) { const x = (t - (FLOW0 + e * STEP + .2)) / .3; if (x > 0 && x < 1) pulse = Math.sin(Math.PI * x); }
+  $('cX').style.transform = `scale(${(1 + .28 * pulse * (1 - R)).toFixed(3)})`; $('cX').style.color = mix(C.ink, C.fix, pulse);
+  $('stA').style.opacity = 1 - pm; $('stB').style.opacity = pm;
+  $('pipe').style.borderColor = mix(C.problem, C.fix, pm); $('pipe').style.borderStyle = factory ? 'dashed' : 'solid';
+  $('gate').style.opacity = pm; $('gate').style.transform = `scale(${(.6 + .4 * back(clamp((t - P0) / .35))).toFixed(3)})`;
+  $('chev').style.opacity = clamp((t - (P0 + .5)) / .3) * (1 - R);
+  $('noteA').style.opacity = 1 - pm;
+  $('noteB').style.opacity = clamp((t - (FLOW0 + (EVENTS - 1) * STEP + ROW_LAG + .6)) / .4) * (1 - R);
+  CONTENT.rows.forEach((_, i) => {
+    const s = FLOW0 + i * STEP + ROW_LAG, nud = clamp((t - s) / .3), lit = step(t, s + .15, .3) * (1 - R);
+    ARROWS[i].style.transform = `translateX(${(6 * Math.sin(Math.PI * nud)).toFixed(2)}px)`;
+    ARROWS[i].querySelector('path').style.stroke = mix(C.rule, C.fix, lit);
+    FIXES[i].style.background = mix(C.fixSoft, C.fix, lit); FIXES[i].style.color = mix(C.fixDeep, C.onFix, lit);
+    MYTHS[i].style.color = mix(C.ink, C.muted, lit); MYTHS[i].lastElementChild.style.transform = `scaleX(${lit.toFixed(3)})`;
+  });
+}
+
+TC.boot({
+  T_END, T_STILL: 0, T_AFTER, T_RESET, renderAt,
+  qa: { boxes: '.r, .hero, .fix, .status, .gate, .zl', last: '.band' },
+  setup() {
+    C = Object.fromEntries([['ink','ink'],['muted','muted'],['fix','fix'],['fixSoft','fix-soft'],['fixDeep','fix-deep'],['onFix','on-fix'],['problem','problem'],['rule','rule']].map(([k, v]) => [k, token(v)]));
+    MYTHS = [...document.querySelectorAll('.myth')]; FIXES = [...document.querySelectorAll('.fix')]; ARROWS = [...document.querySelectorAll('.ar')];
+    buildLane();
+  },
+});
+</script>
+</body>
+</html>

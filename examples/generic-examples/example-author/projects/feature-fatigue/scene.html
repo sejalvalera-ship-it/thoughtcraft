@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ThoughtCraft · single-insight</title>
+<!--
+  ThoughtCraft template: single-insight (trade-off chart) · 1080 × 1350 · see TEMPLATE.md
+  Edit the CONTENT block below. Colours and fonts come from the author's tokens.json (generated tokens.css),
+  the byline from author.js. Do not hard-code colours or the author's name here.
+-->
+<link rel="stylesheet" href="/components/typography/fonts.css">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  body{font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+  #board{position:relative;width:1080px;height:1350px;overflow:hidden;background:var(--bg)}
+  #content{position:absolute;inset:0;display:flex;flex-direction:column;padding:40px 52px 0}
+
+  .top{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1.5px solid var(--ink)}
+  .byline{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
+  .byline [data-author="publication"]{font-weight:400;color:var(--muted)}
+  .byline [data-author="publication"]:before{content:"· "}
+  .kicker{font-size:15px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  h1{font-family:var(--serif);font-weight:700;font-size:88px;line-height:.98;letter-spacing:-.025em;margin-top:26px}
+  h1 .l{display:block}
+  h1 .a{color:var(--problem)}
+  h1 em{font-style:italic;font-weight:600;color:var(--fix)}
+  .dek{font-size:26px;line-height:1.35;color:var(--muted);margin-top:16px;max-width:900px}
+  .dek b{display:block;color:var(--ink);font-weight:600}
+
+  .hero{position:relative;height:404px;margin-top:24px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;
+    box-shadow:0 22px 40px -30px rgba(35,38,43,.45);flex:none}
+  .read{position:absolute;top:22px;display:flex;align-items:baseline;gap:10px}
+  .read span{font-size:22px;font-weight:500;color:var(--muted)}
+  .read b{position:relative;display:inline-block;width:150px;height:34px}
+  .read b i{position:absolute;left:0;top:0;font-family:var(--serif);font-style:italic;font-weight:600;font-size:30px;line-height:1.1;white-space:nowrap}
+  .tag{position:absolute;right:26px;top:30px;font-size:15px;font-style:italic;color:var(--muted)}
+  #chart{position:absolute;left:24px;top:70px;width:944px;height:250px;overflow:visible}
+  .lbl{font-family:var(--serif);font-style:italic;font-weight:600;font-size:24px}
+  .fz{font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  #sweet{position:absolute;left:0;top:0;font-size:22px;font-weight:700;color:var(--on-fix);background:var(--fix);border-radius:8px;padding:3px 12px;white-space:nowrap;transform-origin:50% 100%}
+  .feat{position:absolute;left:26px;right:26px;bottom:24px;display:flex;align-items:center;gap:14px}
+  .feat span{font-size:22px;font-weight:500;color:var(--muted);white-space:nowrap}
+  .feat b{font-family:var(--serif);font-weight:700;font-size:32px;width:44px;text-align:right}
+  .pills{display:flex;gap:5px;margin-left:8px}
+  .pill{width:18px;height:14px;border-radius:7px;background:var(--soft);border:1.5px solid var(--neutral)}
+
+  .lower{display:grid;grid-template-columns:1fr 392px;gap:30px;margin-top:26px;align-items:start}
+  .sh h2{font-family:var(--serif);font-weight:700;font-size:32px;letter-spacing:-.01em;line-height:1.1}
+  .fixes{position:relative;margin-top:10px;display:flex;flex-direction:column;gap:2px}
+  .track{position:absolute;left:25px;top:30px;bottom:30px;width:2px;background:var(--line)}
+  .fx{position:relative;display:grid;grid-template-columns:52px 1fr;column-gap:22px;align-items:center;height:62px}
+  .num{width:52px;height:52px;border-radius:50%;border:2px solid var(--fix);background:var(--bg);display:grid;place-items:center;
+    font-family:var(--serif);font-style:italic;font-weight:600;font-size:28px;color:var(--fix)}
+  .fx h3{font-size:26px;font-weight:650;letter-spacing:-.01em;line-height:1.1}
+  .fx p{font-size:22px;color:var(--muted);line-height:1.2;margin-top:3px}
+  .side{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 22px 16px}
+  .sk{display:block;font-size:15px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .side h4{font-family:var(--serif);font-weight:600;font-size:25px;line-height:1.2;margin-top:10px}
+  .side ul{list-style:none;margin-top:10px}
+  .side li{position:relative;font-size:22px;line-height:1.25;padding:5px 0 5px 22px;border-top:1px solid var(--line)}
+  .side li:first-child{border-top:0}
+  .side li:before{content:"";position:absolute;left:2px;top:16px;width:9px;height:2px;background:var(--ink)}
+  .side em{font-family:var(--serif);font-style:italic}
+  .src{display:block;font-size:15px;font-style:italic;color:var(--muted);margin-top:8px}
+
+  .band{margin:auto -52px 0;background:var(--band);padding:20px 52px 28px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .band strong{display:block;font-family:var(--serif);font-style:italic;font-weight:500;color:var(--band-ink);font-size:30px;line-height:1.15}
+  .band small{display:block;color:var(--band-small);font-size:15px;margin-top:8px}
+  .band .cta{flex:none;border:1.5px solid var(--band-ink);color:var(--band-ink);font-size:22px;font-weight:600;border-radius:999px;padding:9px 20px}
+</style>
+</head>
+<body>
+<div id="board"><div id="content"></div></div>
+
+<script>
+/* =================== CONTENT: edit this block =================== */
+const CONTENT = {
+  kicker: 'Research notes · Features',
+  // two lines; wrap the problem word in <span class="a">, the fix word in <em>
+  headline: '<span class="l"><span class="a">Features</span> sell it.</span><span class="l"><em>Simplicity</em> keeps it.</span>',
+  dek: 'Extra features win the sale, then make the product harder to use.',
+  dekStrong: 'Five ways to beat feature fatigue.',
+  chart: {
+    tag: 'illustration',                       // keep "illustration" unless the chart plots cited data
+    readA: 'In the store', wordsA: ['loved', 'liked'],          // [in the problem zone, at the sweet spot]
+    readB: 'After real use', wordsB: ['regretted', 'kept'],
+    zone: 'Feature fatigue', axis: 'More features →',
+    labelA: 'wins the sale', labelB: 'keeps the customer',
+    sweet: 'Sweet spot', counter: 'Features switched on', max: 24,
+  },
+  listTitle: 'Five ways to beat feature fatigue',
+  items: [                                     // 3 to 5 items: [title, one line]
+    ['Value the long-term customer', 'Count repeat business, not one sale.'],
+    ['Build simpler products', 'Capability people can actually use.'],
+    ['Give buyers decision aids', 'Help them pick what they will really use.'],
+    ['Do one thing very well', 'A focused product beats a crowded one.'],
+    ['Prototype and watch real use', 'Test in use, not on the spec sheet.'],
+  ],
+  side: {                                      // optional second finding; set to null to drop the card
+    kicker: 'When a feature does pay off',
+    title: 'Features lift choice share most when a brand has…',
+    items: ['weaker existing features', 'lower perceived quality', 'a higher price', 'both a higher price <em>and</em> quality'],
+    source: 'Simonson &amp; Nowlis',
+  },
+  takeaway: 'Capability wins the first sale. Usability wins every sale after.',
+  source: 'Rust, Thompson &amp; Hamilton, “Defeating Feature Fatigue,” HBR (2006) · Simonson &amp; Nowlis',
+  cta: 'Save this',
+};
+/* ================================================================ */
+
+const C_ = CONTENT, ch = C_.chart;
+document.getElementById('content').innerHTML = `
+  <div class="top">
+    <div class="byline" data-meta><span data-author="name"></span><span data-author="publication"></span></div>
+    <div class="kicker" data-meta>${C_.kicker}</div>
+  </div>
+  <h1>${C_.headline}</h1>
+  <p class="dek">${C_.dek}<b>${C_.dekStrong}</b></p>
+  <div class="hero" data-region="hero">
+    <div class="read" style="left:26px"><span>${ch.readA}</span><b><i id="rA1" style="color:var(--problem-deep)">${ch.wordsA[0]}</i><i id="rA2" style="color:var(--fix-deep)">${ch.wordsA[1]}</i></b></div>
+    <div class="read" style="left:330px"><span>${ch.readB}</span><b><i id="rB1" style="color:var(--problem-deep)">${ch.wordsB[0]}</i><i id="rB2" style="color:var(--fix-deep)">${ch.wordsB[1]}</i></b></div>
+    <span class="tag" data-meta>${ch.tag}</span>
+    <svg id="chart" viewBox="0 0 944 250">
+      <rect id="zone" x="0" y="0" width="0" height="220" fill="var(--problem-soft)"/>
+      <text id="zoneT" class="fz" x="0" y="26" fill="var(--problem-deep)" data-meta>${ch.zone}</text>
+      <path d="M40 220H930" stroke="var(--neutral)" stroke-width="1.5"/>
+      <text x="930" y="250" text-anchor="end" font-size="15" fill="var(--muted)" font-weight="600" data-meta>${ch.axis.toUpperCase()}</text>
+      <path id="cA" fill="none" stroke="var(--problem)" stroke-width="4" stroke-linecap="round"/>
+      <path id="cB" fill="none" stroke="var(--fix)" stroke-width="4" stroke-linecap="round"/>
+      <text id="lA" class="lbl" fill="var(--problem-deep)">${ch.labelA}</text>
+      <text id="lB" class="lbl" fill="var(--fix-deep)">${ch.labelB}</text>
+      <line id="mk" y1="10" y2="220" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <circle id="ring" r="16" fill="none" stroke="var(--problem)" stroke-width="2"/>
+      <circle id="dA" r="8" fill="var(--problem)" stroke="var(--card)" stroke-width="3"/>
+      <circle id="dB" r="8" fill="var(--fix)" stroke="var(--card)" stroke-width="3"/>
+    </svg>
+    <span id="sweet">${ch.sweet}</span>
+    <div class="feat"><span>${ch.counter}</span><b id="fN"></b><div class="pills">${'<i class="pill"></i>'.repeat(ch.max)}</div></div>
+  </div>
+  <div class="lower">
+    <div><div class="sh"><h2>${C_.listTitle}</h2></div>
+      <div class="fixes"><div class="track"></div>${C_.items.map(([h, p], i) => `<div class="fx" data-region="f${i}"><span class="num">${i + 1}</span><div><h3>${h}</h3><p>${p}</p></div></div>`).join('')}</div></div>
+    ${C_.side ? `<aside class="side"><span class="sk" data-meta>${C_.side.kicker}</span><h4>${C_.side.title}</h4><ul>${C_.side.items.map(x => `<li>${x}</li>`).join('')}</ul><span class="src" data-meta>${C_.side.source}</span></aside>` : '<div></div>'}
+  </div>
+  <div class="band">
+    <div><strong>${C_.takeaway}</strong><small data-meta>${C_.source}</small></div>
+    <div class="cta">${C_.cta}</div>
+  </div>`;
+</script>
+<script src="author.js"></script>
+<script src="/components/animation/motion.js"></script>
+<script src="/components/charts/curves.js"></script>
+<script src="/renderer/qa/checks.js"></script>
+<script>
+const { clamp, easeIO, back, mix, token, step } = TC;
+const $ = id => document.getElementById(id);
+
+/* chart model: an illustration of the trade-off, not data */
+const X0 = 40, X1 = 930, YB = 220, H = 195;
+const appeal = TC.shapes.saturating(3.2, .12, .92), sat = TC.shapes.hump(.36, .3, .1, .88);
+const U_SWEET = .36, U_BLOAT = .9, ZONE = .62, N = CONTENT.items.length;
+const STOPS = Array.from({ length: N }, (_, i) => U_BLOAT + (U_SWEET - U_BLOAT) * (i + 1) / N);
+const feats = u => Math.round(2 + u * (CONTENT.chart.max - 2));
+let px, py, C, PILLS, FX;
+
+/* timing: opening still = problem state; each item lights, then the marker steps back; loop */
+const F0 = 1.6, STEP = 1.15, LAG = .45;
+const T_SWEET = F0 + (N - 1) * STEP + LAG + .7, T_AFTER = T_SWEET + 1.2, T_RESET = T_AFTER + .4, T_END = T_RESET + 1;
+
+function markerU(t) {
+  let u = U_BLOAT;
+  STOPS.forEach((s, i) => { u += (s - u) * step(t, F0 + i * STEP + LAG, .45); });
+  return u + (U_BLOAT - u) * step(t, T_RESET, .6);
+}
+
+function renderAt(t) {
+  const R = clamp((t - T_RESET) / .5), u = markerU(t), x = px(u), fatigue = u > ZONE - .02;
+  for (const id of ['mk']) { $(id).setAttribute('x1', x.toFixed(1)); $(id).setAttribute('x2', x.toFixed(1)); }
+  $('dA').setAttribute('cx', x.toFixed(1)); $('dA').setAttribute('cy', py(appeal(u)).toFixed(1));
+  $('dB').setAttribute('cx', x.toFixed(1)); $('dB').setAttribute('cy', py(sat(u)).toFixed(1));
+  const pr = t > .3 && t < 1.3 ? (t - .3) % .5 / .5 : 1;                       // cue: a ring pulses on the low point
+  $('ring').setAttribute('cx', x.toFixed(1)); $('ring').setAttribute('cy', py(sat(u)).toFixed(1));
+  $('ring').setAttribute('r', (10 + 16 * pr).toFixed(1)); $('ring').style.opacity = t < 1.3 ? (1 - pr).toFixed(2) : 0;
+  const good = fatigue ? 0 : 1;
+  $('rA1').style.opacity = 1 - good; $('rA2').style.opacity = good; $('rB1').style.opacity = 1 - good; $('rB2').style.opacity = good;
+  const n = feats(u); $('fN').textContent = n; $('fN').style.color = fatigue ? 'var(--problem-deep)' : 'var(--fix-deep)';
+  PILLS.forEach((p, i) => { const on = i < n; p.style.background = on ? (fatigue ? C.problem : C.fix) : ''; p.style.borderColor = on ? (fatigue ? C.problem : C.fix) : ''; });
+  const sw = clamp((t - T_SWEET) / .35) * (1 - R), sEl = $('sweet');
+  sEl.style.opacity = sw;
+  sEl.style.transform = `translate(${(24 + px(U_SWEET) - sEl.offsetWidth / 2).toFixed(1)}px,${(70 + py(sat(U_SWEET)) - sEl.offsetHeight - 16).toFixed(1)}px) scale(${(.7 + .3 * back(clamp((t - T_SWEET) / .35))).toFixed(3)})`;
+  $('lB').style.opacity = 1 - sw;
+  FX.forEach((el, i) => {
+    const lit = step(t, F0 + i * STEP, .3) * (1 - R), num = el.querySelector('.num');
+    num.style.background = mix(C.bg, C.fix, lit); num.style.color = mix(C.fix, C.onFix, lit);
+    num.style.transform = `scale(${(1 + .12 * Math.sin(Math.PI * clamp((t - (F0 + i * STEP)) / .35)) * (1 - R)).toFixed(3)})`;
+  });
+}
+
+TC.boot({
+  T_END, T_STILL: 0, T_AFTER, T_RESET, renderAt,
+  qa: { boxes: '.hero, .fx, .read, .feat, #sweet, .side', last: '.band', contain: [['.pill', '.hero'], ['.side', '#content']] },
+  setup() {
+    C = { bg: token('bg'), fix: token('fix'), problem: token('problem'), onFix: token('on-fix') };
+    PILLS = [...document.querySelectorAll('.pill')]; FX = [...document.querySelectorAll('.fx')];
+    const A = TC.curve(appeal, { x0: X0, x1: X1, yBase: YB, height: H }), B = TC.curve(sat, { x0: X0, x1: X1, yBase: YB, height: H });
+    px = A.px; py = A.py; $('cA').setAttribute('d', A.d); $('cB').setAttribute('d', B.d);
+    $('zone').setAttribute('x', px(ZONE)); $('zone').setAttribute('width', X1 - px(ZONE)); $('zoneT').setAttribute('x', px(ZONE) + 16);
+    $('lA').setAttribute('x', px(ZONE) + 16); $('lA').setAttribute('y', py(appeal(ZONE)) + 44);
+    $('lB').setAttribute('x', px(U_SWEET) - 60); $('lB').setAttribute('y', py(sat(U_SWEET)) - 22);
+  },
+});
+</script>
+</body>
+</html>
