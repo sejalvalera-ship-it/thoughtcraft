@@ -65,12 +65,13 @@ window.TCQA = (() => {
   }
 
   // Change-blindness check: regions ([data-region]) that start changing within 0.4 s of each other.
-  function motionCheck(fps = 25, until = window.T_RESET) {
+  // It covers T_BUILD → T_RESET: the build-in (things arriving in reading order on an empty stage) and the closing fade are not changes to something already seen.
+  function motionCheck(fps = 25, until = window.T_RESET, from = window.T_BUILD || 0) {
     const regions = [...document.querySelectorAll('[data-region]')];
     const sig = el => [el, ...el.querySelectorAll('*')].map(e => e.style.cssText + '|' + e.getAttribute('class') + '|' + (e.getAttribute('d') || '') + '|' + (e.children.length ? '' : e.textContent)).join('#');
     // an onset is a change after ≥ 0.2 s of stillness, so one eased move counts once
     const prev = {}, last = {}, starts = [];
-    for (let i = 0; i / fps < until; i++) {
+    for (let i = Math.ceil(from * fps); i / fps < until; i++) {
       const t = i / fps; window.renderAt(t);
       for (const r of regions) { const s = sig(r), id = r.dataset.region;
         if (prev[id] !== undefined && prev[id] !== s) { if (last[id] === undefined || t - last[id] > .2) starts.push({ id, t: +t.toFixed(2) }); last[id] = t; }

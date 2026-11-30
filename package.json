@@ -5,7 +5,9 @@
   "license": "MIT",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "preview": "node renderer/preview.mjs",
     "still": "node renderer/capture.mjs",
@@ -13,9 +15,13 @@
     "new:author": "node scripts/new-author.mjs",
     "new:project": "node scripts/new-project.mjs",
     "sources": "python3 scripts/check_sources.py",
-    "test": "node tests/layout/run.mjs && python3 tests/content/test_sources.py"
+    "test": "node tests/layout/run.mjs && python3 tests/content/test_sources.py",
+    "icons": "node scripts/build-icons.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.50.0"
+  },
+  "devDependencies": {
+    "lucide-static": "^0.468.0"
   }
 }

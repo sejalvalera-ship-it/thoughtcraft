@@ -7,11 +7,13 @@ agent) turn an article, post or idea into an editorial LinkedIn infographic, as 
 in the author's own brand.
 
 <p>
-<img src="examples/generic-examples/example-author/projects/feature-fatigue/exports/scene.png" width="49%" alt="Example: Features sell it. Simplicity keeps it.">
-<img src="examples/generic-examples/example-author/projects/six-myths/exports/scene.png" width="49%" alt="Example: Factory habits in. Product speed out.">
+<img src="examples/generic-examples/example-author/projects/feature-fatigue/exports/feature-fatigue.gif" width="49%" alt="Animated example: Features sell it. Simplicity keeps it. The page builds in reading order, the two curves draw on and the feature counter counts up; then each of five fixes lights in turn as the marker steps back to the sweet spot, and a highlight walks the fixes.">
+<img src="examples/generic-examples/example-author/projects/six-myths/exports/six-myths.gif" width="49%" alt="Animated example: Factory habits in. Product speed out. The page builds in reading order; a jammed work lane with 8 tasks in progress gets a WIP limit of 3 and starts shipping, each of six myths is crossed out as its fix lights, and a highlight walks the fixes.">
 </p>
 
-*Examples by a fictional "Example Author", generated from the demonstration articles in `examples/`.*
+*Examples by a fictional "Example Author", generated from the demonstration articles in `examples/`.
+Stills: [feature-fatigue](examples/generic-examples/example-author/projects/feature-fatigue/exports/scene.png) · [six-myths](examples/generic-examples/example-author/projects/six-myths/exports/scene.png).
+Video: [feature-fatigue.mp4](examples/generic-examples/example-author/projects/feature-fatigue/exports/feature-fatigue.mp4) · [six-myths.mp4](examples/generic-examples/example-author/projects/six-myths/exports/six-myths.mp4).*
 
 ## What makes it different
 - **The author is the brand.** Each author has their own design tokens, voice and proof files. Nothing is shared between authors.

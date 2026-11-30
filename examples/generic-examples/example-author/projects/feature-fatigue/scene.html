@@ -49,7 +49,9 @@
   .lower{display:grid;grid-template-columns:1fr 392px;gap:30px;margin-top:26px;align-items:start}
   .sh h2{font-family:var(--serif);font-weight:700;font-size:32px;letter-spacing:-.01em;line-height:1.1}
   .fixes{position:relative;margin-top:10px;display:flex;flex-direction:column;gap:2px}
-  .track{position:absolute;left:25px;top:30px;bottom:30px;width:2px;background:var(--line)}
+  .track{position:absolute;left:25px;top:30px;bottom:30px;width:2px;background:var(--line);transform-origin:50% 0}
+  .walk{position:absolute;left:-12px;right:-6px;top:0;height:0;border:2.5px solid var(--fix);border-radius:16px;background:var(--card);opacity:0;pointer-events:none;
+    box-shadow:0 10px 24px -16px var(--fix)}
   .fx{position:relative;display:grid;grid-template-columns:52px 1fr;column-gap:22px;align-items:center;height:62px}
   .num{width:52px;height:52px;border-radius:50%;border:2px solid var(--fix);background:var(--bg);display:grid;place-items:center;
     font-family:var(--serif);font-style:italic;font-weight:600;font-size:28px;color:var(--fix)}
@@ -125,8 +127,8 @@ document.getElementById('content').innerHTML = `
     <svg id="chart" viewBox="0 0 944 250">
       <rect id="zone" x="0" y="0" width="0" height="220" fill="var(--problem-soft)"/>
       <text id="zoneT" class="fz" x="0" y="26" fill="var(--problem-deep)" data-meta>${ch.zone}</text>
-      <path d="M40 220H930" stroke="var(--neutral)" stroke-width="1.5"/>
-      <text x="930" y="250" text-anchor="end" font-size="15" fill="var(--muted)" font-weight="600" data-meta>${ch.axis.toUpperCase()}</text>
+      <path class="axis" d="M40 220H930" stroke="var(--neutral)" stroke-width="1.5"/>
+      <text class="axis" x="930" y="250" text-anchor="end" font-size="15" fill="var(--muted)" font-weight="600" data-meta>${ch.axis.toUpperCase()}</text>
       <path id="cA" fill="none" stroke="var(--problem)" stroke-width="4" stroke-linecap="round"/>
       <path id="cB" fill="none" stroke="var(--fix)" stroke-width="4" stroke-linecap="round"/>
       <text id="lA" class="lbl" fill="var(--problem-deep)">${ch.labelA}</text>
@@ -141,7 +143,7 @@ document.getElementById('content').innerHTML = `
   </div>
   <div class="lower">
     <div><div class="sh"><h2>${C_.listTitle}</h2></div>
-      <div class="fixes"><div class="track"></div>${C_.items.map(([h, p], i) => `<div class="fx" data-region="f${i}"><span class="num">${i + 1}</span><div><h3>${h}</h3><p>${p}</p></div></div>`).join('')}</div></div>
+      <div class="fixes"><div class="walk" data-region="walk"></div><div class="track"></div>${C_.items.map(([h, p], i) => `<div class="fx" data-region="f${i}"><span class="num">${i + 1}</span><div><h3>${h}</h3><p>${p}</p></div></div>`).join('')}</div></div>
     ${C_.side ? `<aside class="side"><span class="sk" data-meta>${C_.side.kicker}</span><h4>${C_.side.title}</h4><ul>${C_.side.items.map(x => `<li>${x}</li>`).join('')}</ul><span class="src" data-meta>${C_.side.source}</span></aside>` : '<div></div>'}
   </div>
   <div class="band">
@@ -165,50 +167,94 @@ const STOPS = Array.from({ length: N }, (_, i) => U_BLOAT + (U_SWEET - U_BLOAT) 
 const feats = u => Math.round(2 + u * (CONTENT.chart.max - 2));
 let px, py, C, PILLS, FX;
 
-/* timing: opening still = problem state; each item lights, then the marker steps back; loop */
-const F0 = 1.6, STEP = 1.15, LAG = .45;
-const T_SWEET = F0 + (N - 1) * STEP + LAG + .7, T_AFTER = T_SWEET + 1.2, T_RESET = T_AFTER + .4, T_END = T_RESET + 1;
+/* timing (seconds). Four acts, one thing at a time:
+   1 build-in  0 → T_BUILD    the page assembles in reading order: headline, chart (curves draw on, the counter counts up), fixes, band
+   2 problem   → F0           a ring pulses on the low point: the cue
+   3 story     F0 → T_AFTER   each fix lights, and the marker steps back towards the sweet spot
+   4 walk      W0 → T_RESET   a highlight walks the fixes; then the board fades to empty and the loop replays the build */
+const B = { top: .1, h1: [.3, .55], dek: .8, hero: 1.05, read: 1.3, cA: 1.45, cB: 1.75, zone: 2.1, marks: 2.3, count: 2.3, list: 2.5, items: 2.65, gap: .13 };
+const B_SIDE = B.items + N * B.gap + .05, B_BAND = B_SIDE + .25;
+const T_BUILD = B_BAND + .55;
+const T_STILL = T_BUILD + .3;                        // the still: fully built, problem state
+const F0 = T_STILL + 1.2, STEP = 1.15, LAG = .45;
+const T_SWEET = F0 + (N - 1) * STEP + LAG + .7, T_AFTER = T_SWEET + 1.2;
+const W0 = T_AFTER + .1, WALK = .75, FADE = .6;
+const T_RESET = W0 + N * WALK + .2, T_END = T_RESET + FADE;
 
 function markerU(t) {
   let u = U_BLOAT;
   STOPS.forEach((s, i) => { u += (s - u) * step(t, F0 + i * STEP + LAG, .45); });
-  return u + (U_BLOAT - u) * step(t, T_RESET, .6);
+  return u;
 }
 
+let EL;
 function renderAt(t) {
-  const R = clamp((t - T_RESET) / .5), u = markerU(t), x = px(u), fatigue = u > ZONE - .02;
-  for (const id of ['mk']) { $(id).setAttribute('x1', x.toFixed(1)); $(id).setAttribute('x2', x.toFixed(1)); }
+  /* act 1: build-in, in reading order */
+  TC.show(EL.top, t, B.top); EL.h1.forEach((l, i) => TC.show(l, t, B.h1[i], .5, 24)); TC.show(EL.dek, t, B.dek);
+  TC.show(EL.hero, t, B.hero, .5, 26);
+  EL.reads.forEach((r, i) => TC.show(r, t, B.read + i * .1, .35, 8)); TC.show(EL.tag, t, B.read, .35, 0);
+  EL.axis.forEach(a => { a.style.opacity = clamp((t - B.read) / .3); });
+  TC.drawOn($('cA'), clamp((t - B.cA) / .6)); TC.drawOn($('cB'), clamp((t - B.cB) / .6));
+  const zk = TC.easeOut(clamp((t - B.zone) / .45));
+  $('zone').setAttribute('width', ((X1 - px(ZONE)) * zk).toFixed(1)); $('zoneT').style.opacity = zk;
+  $('lA').style.opacity = clamp((t - B.zone - .2) / .35);
+  const mk = TC.easeOut(clamp((t - B.marks) / .35));
+  ['mk', 'dA', 'dB'].forEach(id => { $(id).style.opacity = mk; });
+  EL.feat.style.opacity = clamp((t - B.count + .15) / .3);
+  TC.show(EL.list, t, B.list, .4, 10);
+  EL.track.style.transform = `scaleY(${TC.easeOut(clamp((t - B.items) / (N * B.gap + .3))).toFixed(3)})`;
+  FX.forEach((el, i) => TC.show(el, t, B.items + i * B.gap, .45, 18));
+  TC.show(EL.side, t, B_SIDE, .5, 22); TC.show(EL.band, t, B_BAND, .5, 30);
+
+  /* acts 2–3: the trade-off story */
+  const u = markerU(t), x = px(u), fatigue = u > ZONE - .02;
+  $('mk').setAttribute('x1', x.toFixed(1)); $('mk').setAttribute('x2', x.toFixed(1));
   $('dA').setAttribute('cx', x.toFixed(1)); $('dA').setAttribute('cy', py(appeal(u)).toFixed(1));
   $('dB').setAttribute('cx', x.toFixed(1)); $('dB').setAttribute('cy', py(sat(u)).toFixed(1));
-  const pr = t > .3 && t < 1.3 ? (t - .3) % .5 / .5 : 1;                       // cue: a ring pulses on the low point
+  const c0 = T_STILL + .1, pr = t > c0 && t < c0 + 1 ? (t - c0) % .5 / .5 : 1;          // cue: a ring pulses twice on the low point
   $('ring').setAttribute('cx', x.toFixed(1)); $('ring').setAttribute('cy', py(sat(u)).toFixed(1));
-  $('ring').setAttribute('r', (10 + 16 * pr).toFixed(1)); $('ring').style.opacity = t < 1.3 ? (1 - pr).toFixed(2) : 0;
-  const good = fatigue ? 0 : 1;
-  $('rA1').style.opacity = 1 - good; $('rA2').style.opacity = good; $('rB1').style.opacity = 1 - good; $('rB2').style.opacity = good;
-  const n = feats(u); $('fN').textContent = n; $('fN').style.color = fatigue ? 'var(--problem-deep)' : 'var(--fix-deep)';
+  $('ring').setAttribute('r', (10 + 16 * pr).toFixed(1)); $('ring').style.opacity = t > c0 && t < c0 + 1 ? (1 - pr).toFixed(2) : 0;
+  const good = fatigue ? 0 : 1, rk = clamp((t - B.read - .15) / .3);
+  $('rA1').style.opacity = (1 - good) * rk; $('rA2').style.opacity = good; $('rB1').style.opacity = (1 - good) * rk; $('rB2').style.opacity = good;
+  // the counter counts up during the build-in, then follows the marker
+  const n = Math.round(feats(u) * TC.easeOut(clamp((t - B.count) / .7)));
+  $('fN').textContent = n; $('fN').style.color = fatigue ? 'var(--problem-deep)' : 'var(--fix-deep)';
   PILLS.forEach((p, i) => { const on = i < n; p.style.background = on ? (fatigue ? C.problem : C.fix) : ''; p.style.borderColor = on ? (fatigue ? C.problem : C.fix) : ''; });
-  const sw = clamp((t - T_SWEET) / .35) * (1 - R), sEl = $('sweet');
+  const sw = clamp((t - T_SWEET) / .35), sEl = $('sweet');
   sEl.style.opacity = sw;
   sEl.style.transform = `translate(${(24 + px(U_SWEET) - sEl.offsetWidth / 2).toFixed(1)}px,${(70 + py(sat(U_SWEET)) - sEl.offsetHeight - 16).toFixed(1)}px) scale(${(.7 + .3 * back(clamp((t - T_SWEET) / .35))).toFixed(3)})`;
-  $('lB').style.opacity = 1 - sw;
+  $('lB').style.opacity = clamp((t - B.zone - .3) / .35) * (1 - sw);
   FX.forEach((el, i) => {
-    const lit = step(t, F0 + i * STEP, .3) * (1 - R), num = el.querySelector('.num');
+    const lit = step(t, F0 + i * STEP, .3), num = el.querySelector('.num');
     num.style.background = mix(C.bg, C.fix, lit); num.style.color = mix(C.fix, C.onFix, lit);
-    num.style.transform = `scale(${(1 + .12 * Math.sin(Math.PI * clamp((t - (F0 + i * STEP)) / .35)) * (1 - R)).toFixed(3)})`;
+    num.style.transform = `scale(${(1 + .12 * TC.bump(t, F0 + i * STEP, .35)).toFixed(3)})`;
   });
+
+  /* act 4: a highlight walks the fixes, one at a time (the text never moves) */
+  const w = Math.max(0, (t - W0) / WALK), k = Math.min(N - 1, Math.floor(w));
+  const a = FX[k], b = FX[Math.min(N - 1, k + 1)], move = k + 1 < N ? easeIO(clamp((w - k - .55) / .45)) : 0;
+  EL.walk.style.top = (a.offsetTop + (b.offsetTop - a.offsetTop) * move - 1).toFixed(1) + 'px';
+  EL.walk.style.height = (a.offsetHeight + 2) + 'px';
+  EL.walk.style.opacity = (clamp((t - W0) / .3) * (1 - clamp((t - (T_RESET - .3)) / .3))).toFixed(3);
 }
 
 TC.boot({
-  T_END, T_STILL: 0, T_AFTER, T_RESET, renderAt,
+  T_END, T_STILL, T_AFTER, T_RESET, T_BUILD, FADE, renderAt,
   qa: { boxes: '.hero, .fx, .read, .feat, #sweet, .side', last: '.band', contain: [['.pill', '.hero'], ['.side', '#content']] },
   setup() {
     C = { bg: token('bg'), fix: token('fix'), problem: token('problem'), onFix: token('on-fix') };
     PILLS = [...document.querySelectorAll('.pill')]; FX = [...document.querySelectorAll('.fx')];
-    const A = TC.curve(appeal, { x0: X0, x1: X1, yBase: YB, height: H }), B = TC.curve(sat, { x0: X0, x1: X1, yBase: YB, height: H });
-    px = A.px; py = A.py; $('cA').setAttribute('d', A.d); $('cB').setAttribute('d', B.d);
+    const A = TC.curve(appeal, { x0: X0, x1: X1, yBase: YB, height: H }), Bc = TC.curve(sat, { x0: X0, x1: X1, yBase: YB, height: H });
+    px = A.px; py = A.py; $('cA').setAttribute('d', A.d); $('cB').setAttribute('d', Bc.d);
+    $('cA').setAttribute('pathLength', 1); $('cB').setAttribute('pathLength', 1);
+    [$('cA'), $('cB')].forEach(p => { p.style.strokeDasharray = '1 1'; p.style.strokeDashoffset = '1'; });
     $('zone').setAttribute('x', px(ZONE)); $('zone').setAttribute('width', X1 - px(ZONE)); $('zoneT').setAttribute('x', px(ZONE) + 16);
     $('lA').setAttribute('x', px(ZONE) + 16); $('lA').setAttribute('y', py(appeal(ZONE)) + 44);
     $('lB').setAttribute('x', px(U_SWEET) - 60); $('lB').setAttribute('y', py(sat(U_SWEET)) - 22);
+    EL = { top: document.querySelector('.top'), h1: [...document.querySelectorAll('h1 .l')], dek: document.querySelector('.dek'), hero: document.querySelector('.hero'),
+      reads: [...document.querySelectorAll('.read')], tag: document.querySelector('.hero .tag'), axis: [...document.querySelectorAll('#chart .axis')],
+      feat: document.querySelector('.feat'), list: document.querySelector('.sh'), track: document.querySelector('.track'), side: document.querySelector('.side'),
+      band: document.querySelector('.band'), walk: document.querySelector('.walk') };
   },
 });
 </script>

@@ -1,7 +1,7 @@
 {
-  "rendered": "2026-11-29T11:14:58.063Z",
+  "rendered": "2026-11-30T06:44:39.920Z",
   "layout_validated": true,
-  "visually_reviewed": "2026-11-29 by Claude (agent): full still, phone preview and filmstrip inspected",
+  "visually_reviewed": false,
   "approved_for_publication": false,
   "note": "Re-rendering resets the review flags. A person must inspect the full-size still, the phone preview and the filmstrip before setting visually_reviewed."
 }

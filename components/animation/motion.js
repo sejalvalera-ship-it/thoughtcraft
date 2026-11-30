@@ -20,6 +20,28 @@ window.TC = window.TC || {};
   /** read a design token (CSS custom property) as a string, e.g. TC.token('fix') */
   TC.token = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
 
+  /** build-in: an element arrives (fades in and rises `dist` px) starting at s, over d seconds.
+      Returns {a, y}; TC.show applies it to an element. Use it in reading order: one thing after another. */
+  TC.enter = (t, s, d = .45, dist = 18) => { const k = TC.easeOut(TC.clamp((t - s) / d)); return { a: k, y: (1 - k) * dist }; };
+  TC.show = (el, t, s, d, dist) => { if (!el) return; const { a, y } = TC.enter(t, s, d, dist);
+    el.style.opacity = a.toFixed(3); el.style.transform = y > .01 ? `translateY(${y.toFixed(1)}px)` : ''; };
+  /** a gentle 0→1→0 bump that lasts d seconds from s (for a single emphasis, never a repeating blink) */
+  TC.bump = (t, s, d = .35) => { const x = (t - s) / d; return x > 0 && x < 1 ? Math.sin(Math.PI * x) : 0; };
+
+  /** draw-on: prepares every stroke in an SVG (or element containing SVGs) so TC.drawOn can reveal it */
+  TC.prepDraw = root => root && root.querySelectorAll('path,line,polyline,polygon,circle,rect,ellipse').forEach(p => {
+    p.setAttribute('pathLength', '1'); p.style.strokeDasharray = '1 1'; p.style.strokeDashoffset = '1'; });
+  /** reveal strokes 0→1 (k), one stroke after another, like a pen drawing the shape */
+  TC.drawOn = (root, k) => { if (!root) return; const ps = root.hasAttribute('pathLength') ? [root] : [...root.querySelectorAll('[pathLength]')], n = ps.length || 1;
+    ps.forEach((p, i) => { p.style.strokeDashoffset = (1 - TC.clamp(k * n - i)).toFixed(3); }); };
+
+  /** a Lucide line icon as inline SVG (components/icons/lucide.js). Unknown names throw, so a typo fails the render. */
+  TC.icon = (name, size = 28, cls = 'ic') => {
+    const body = (window.TC_ICONS || {})[name];
+    if (!body) throw new Error(`Unknown icon "${name}". Add it to components/icons/icons.txt and run npm run icons.`);
+    return `<svg class="${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  };
+
   /** fill author fields from the generated author.js (window.AUTHOR) */
   TC.fillAuthor = () => {
     const A = window.AUTHOR || {};
@@ -30,8 +52,13 @@ window.TC = window.TC || {};
   };
 
   TC.boot = spec => {
-    Object.assign(window, { T_END: spec.T_END, T_STILL: spec.T_STILL ?? 0, T_AFTER: spec.T_AFTER, T_RESET: spec.T_RESET ?? spec.T_END });
-    window.renderAt = spec.renderAt;
+    // T_BUILD: when the build-in is complete (everything on screen). T_RESET: when the closing fade to the empty stage starts.
+    Object.assign(window, { T_END: spec.T_END, T_STILL: spec.T_STILL ?? 0, T_AFTER: spec.T_AFTER, T_RESET: spec.T_RESET ?? spec.T_END, T_BUILD: spec.T_BUILD ?? 0 });
+    // spec.FADE: the last FADE seconds fade the whole board out, so a looping GIF replays the build-in from an empty stage
+    const board = document.getElementById('content') || document.getElementById('board');
+    const draw = spec.renderAt;
+    window.renderAt = spec.FADE ? t => { draw(t); board.style.opacity = (1 - TC.clamp((t - (spec.T_END - spec.FADE)) / spec.FADE)).toFixed(3); } : spec.renderAt;
+    spec = { ...spec, renderAt: window.renderAt };
     window.ready = document.fonts.ready
       .then(() => Promise.all([...document.fonts].filter(f => f.status !== 'error').map(f => f.load().catch(() => null))))
       .then(() => {

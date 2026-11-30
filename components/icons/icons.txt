@@ -1,0 +1,75 @@
+# Icons scenes can use with TC.icon(name). One Lucide name per line; run `npm run icons` after editing.
+# work and flow
+package
+boxes
+layers
+list-checks
+list-todo
+kanban
+workflow
+git-branch
+refresh-cw
+repeat
+rotate-ccw
+timer
+clock
+hourglass
+gauge
+battery-medium
+coffee
+zap
+rocket
+flag
+target
+crosshair
+# people and decisions
+users
+user
+user-check
+handshake
+message-circle
+messages-square
+heart
+smile
+brain
+lightbulb
+scale
+compass
+map
+route
+signpost
+# product and evidence
+puzzle
+wrench
+settings
+sliders-horizontal
+toggle-right
+flask-conical
+microscope
+search
+eye
+chart-line
+chart-column
+trending-up
+trending-down
+badge-check
+check
+circle-check
+shield-check
+star
+trophy
+award
+book-open
+file-text
+pen-line
+# money and market
+shopping-cart
+store
+wallet
+coins
+dollar-sign
+tag
+# warnings
+triangle-alert
+circle-x
+ban
