@@ -10,7 +10,7 @@ Only the principles are used; no figures are reproduced.
 | **Figure and ground; conciseness** (the simplest whole wins) | one dominant picture, not many equal boxes | visual review |
 | **Proximity and common region** | a problem and its fix share a row or card | visual review |
 | **Acuity** falls off fast for small, low-contrast detail | content text ≥ 22 px at 1080 wide (≈ 8 px on a phone), meta ≥ 15 px; WCAG contrast | `qa` (size, contrast), `scene-squint.png` |
-| **Change blindness**: changes go unseen unless attention is already there | one region changes at a time, ≥ 0.4 s apart, each with a cue | `motionCheck` over `data-region`s |
+| **Change blindness**: changes go unseen unless attention is already there | one region changes at a time, ≥ 0.4 s apart, each with a cue; the build-in arrives in reading order on an empty stage | `motionCheck` over `data-region`s (from `T_BUILD` to `T_RESET`) |
 | **Colour vision differs** between people | problem, fix and neutral stay distinct for protan, deutan and tritan viewers | Machado et al. (2009) simulation, ΔE ≥ 20 |
 | **Context changes judgement** (Müller-Lyer, Ebbinghaus, simultaneous contrast) | compared items share a baseline and background | visual review |
 

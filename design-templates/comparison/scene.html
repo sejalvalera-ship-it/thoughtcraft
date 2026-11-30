@@ -52,14 +52,17 @@
 
   .heads{display:grid;grid-template-columns:46px 1fr 56px 1fr;margin-top:22px;padding:0 20px;font-size:15px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
   .heads span:nth-child(2){grid-column:2} .heads span:nth-child(3){grid-column:4}
-  .rows{display:flex;flex-direction:column;gap:8px;margin-top:8px;flex:1;min-height:0}
+  .rows{position:relative;display:flex;flex-direction:column;gap:8px;margin-top:8px;flex:1;min-height:0}
+  .walk{position:absolute;left:-4px;right:-4px;top:0;height:0;border:3px solid var(--fix);border-radius:19px;pointer-events:none;opacity:0;
+    box-shadow:0 10px 26px -14px var(--fix)}
   .r{position:relative;display:grid;grid-template-columns:46px 1fr 56px 1fr;align-items:center;flex:1;max-height:72px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 20px}
   .n{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--card);font-family:var(--serif);font-style:italic;font-size:22px;font-weight:600;display:grid;place-items:center}
   .myth{position:relative;justify-self:start;font-size:26px;font-weight:650;letter-spacing:-.01em;white-space:nowrap}
   .myth i{position:absolute;left:-2px;right:-2px;top:52%;height:3px;border-radius:2px;background:var(--rule);transform-origin:left center;transform:scaleX(0)}
   .ar{width:34px;height:20px}
   .ar path{stroke:var(--rule)}
-  .fix{justify-self:start;font-size:24px;font-weight:650;border-radius:10px;padding:5px 14px;color:var(--fix-deep);background:var(--fix-soft);white-space:nowrap}
+  .fix{justify-self:start;display:inline-flex;align-items:center;gap:8px;font-size:24px;font-weight:650;border-radius:10px;padding:5px 14px;color:var(--fix-deep);background:var(--fix-soft);white-space:nowrap}
+  .fix .ic{flex:none;margin-left:-3px}
 
   .band{margin:20px -44px 0;background:var(--band);padding:20px 44px 30px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex:none}
   .band strong{display:block;font-family:var(--serif);font-style:italic;font-weight:500;color:var(--band-ink);font-size:30px;line-height:1.15}
@@ -70,7 +73,8 @@
 </head>
 <body>
 <div id="board"><div id="content"></div></div>
-
+<script src="/components/animation/motion.js"></script>
+<script src="/components/icons/lucide.js"></script>
 <script>
 /* =================== CONTENT: edit this block =================== */
 const CONTENT = {
@@ -85,13 +89,13 @@ const CONTENT = {
     noteAfter: '3 at a time → something ships every step',
   },
   heads: ['The myth', 'The fix'],
-  rows: [                                        // 3 to 6 rows: [problem, fix]
-    ['Keep teams 100% busy', 'Leave slack'],
-    ['Work in big batches', 'Ship small batches'],
-    ['Just stick to the plan', 'Re-plan as you learn'],
-    ['Start everything now', 'Limit work in progress'],
-    ['More features win', 'Build what matters'],
-    ['Get it right first time', 'Iterate fast and cheap'],
+  rows: [                                        // 3 to 6 rows: [problem, fix, optional icon]
+    ['Keep teams 100% busy', 'Leave slack', 'gauge'],      // icons: names in components/icons/icons.txt
+    ['Work in big batches', 'Ship small batches', 'package'],
+    ['Just stick to the plan', 'Re-plan as you learn', 'refresh-cw'],
+    ['Start everything now', 'Limit work in progress', 'list-checks'],
+    ['More features win', 'Build what matters', 'target'],
+    ['Get it right first time', 'Iterate fast and cheap', 'flask-conical'],
   ],
   takeaway: 'What fixes a factory can hurt product development.',
   why: 'Why we fall for it: partial facts, limited focus, little time.',
@@ -117,7 +121,7 @@ document.getElementById('content').innerHTML = `
     <div class="zl" style="left:702px"><span>${L.zones[2]}</span><b id="cX"></b></div>
     <div id="lane">
       <div class="pipe" id="pipe"><span class="gate" id="gate">${L.gate}</span></div>
-      <svg style="position:absolute;left:0;top:0;width:944px;height:120px;overflow:visible" viewBox="0 0 944 120">
+      <svg id="arrows" style="position:absolute;left:0;top:0;width:944px;height:120px;overflow:visible" viewBox="0 0 944 120">
         <path d="M274 60h20m-7-7 7 7-7 7M648 60h20m-7-7 7 7-7 7" style="stroke:var(--rule)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
         <path id="chev" d="M413 60h20m-7-7 7 7-7 7M513 60h20m-7-7 7 7-7 7" style="stroke:var(--fix)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
@@ -126,27 +130,36 @@ document.getElementById('content').innerHTML = `
     <span class="note" id="noteB" style="color:var(--fix-deep)">${L.noteAfter}</span>
   </div>
   <div class="heads" data-meta><span></span><span>${CONTENT.heads[0]}</span><span>${CONTENT.heads[1]}</span></div>
-  <div class="rows">${CONTENT.rows.map(([m, f], i) => `
+  <div class="rows"><div class="walk" data-region="walk"></div>${CONTENT.rows.map(([m, f, ic], i) => `
     <div class="r" data-region="r${i}"><span class="n">${i + 1}</span><span class="myth">${m}<i></i></span>
       <svg class="ar" viewBox="0 0 34 20"><path d="M2 10h26m-8-8 8 8-8 8" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="fix">${f}</span></div>`).join('')}</div>
-  <div class="band">
+      <span class="fix">${ic ? TC.icon(ic, 24) : ''}${f}</span></div>`).join('')}</div>
+  <div class="band" id="band">
     <div><strong>${CONTENT.takeaway}</strong>${CONTENT.why ? `<p>${CONTENT.why}</p>` : ''}<small data-meta>${CONTENT.source}</small></div>
     <div class="cta">${CONTENT.cta}</div>
   </div>`;
 </script>
 <script src="author.js"></script>
-<script src="/components/animation/motion.js"></script>
 <script src="/renderer/qa/checks.js"></script>
 <script>
 const { clamp, easeIO, back, mix, token, step } = TC;
 const $ = id => document.getElementById(id);
 
-/* timing */
+/* timing (seconds). Four acts, one thing at a time:
+   1 build-in  0 → T_BUILD   the page assembles in reading order from an empty stage
+   2 problem   → P0          the overloaded lane is shown, then jitters
+   3 story     P0 → T_AFTER  the gate drops to WIP ≤ 3, work flows, and each row's myth is crossed out as its fix lights
+   4 walk      W0 → T_RESET  a highlight walks the fixes; then the board fades to empty and the loop replays the build */
 const EVENTS = CONTENT.rows.length;
-const P0 = 1.6, FLOW0 = 2.8, STEP = 0.9, ROW_LAG = 0.45;
-const T_AFTER = FLOW0 + (EVENTS - 1) * STEP + ROW_LAG + 1.75, T_RESET = T_AFTER + .4, T_END = T_RESET + 1;
-const reset = t => clamp((t - T_RESET) / .5);
+const B = { top: .1, h1: [.3, .55], dek: .8, hero: 1.05, status: 1.3, zones: 1.4, tokens: 1.55, note: 2.05, heads: 2.2, rows: 2.3, rowGap: .13 };
+const B_BAND = B.rows + (EVENTS - 1) * B.rowGap + .2;
+const T_BUILD = B.rows + (EVENTS - 1) * B.rowGap + .7;
+const T_STILL = T_BUILD + .4;                       // the still: fully built, problem state, fixes waiting
+const P0 = T_STILL + .9, FLOW0 = P0 + 1.2, STEP = 0.9, ROW_LAG = 0.45;
+const T_NOTE = FLOW0 + (EVENTS - 1) * STEP + ROW_LAG + .6;
+const T_AFTER = T_NOTE + .55;                       // the "after" still: every myth crossed out, every fix lit
+const W0 = T_AFTER + .1, WALK = .7, FADE = .6;
+const T_RESET = W0 + EVENTS * WALK + .2, T_END = T_RESET + FADE;
 
 /* work lane: tokens and their scripted moves */
 const ZX = { T: 0, D: 306, X: 678 };
@@ -174,55 +187,84 @@ function buildLane() {
     doing.forEach((c, i) => c.keys.push({ t: te + .06, col: 'D', slot: i, mode: 'flow' }));
     todo.forEach((c, i) => c.keys.push({ t: te + .12, col: 'T', slot: i }));
   }
-  CARDS.forEach(c => c.keys.push({ ...c.keys[0], t: T_RESET }));
 }
 function cardState(c, t) {
   let p = slotPos(c.keys[0].col, c.keys[0].slot, c.keys[0].mode), col = c.keys[0].col;
   for (let i = 1; i < c.keys.length; i++) {
     const kf = c.keys[i]; if (t < kf.t) break;
-    const a = easeIO(clamp((t - kf.t) / (kf.t === T_RESET ? .5 : .34))), to = slotPos(kf.col, kf.slot, kf.mode);
+    const a = easeIO(clamp((t - kf.t) / .34)), to = slotPos(kf.col, kf.slot, kf.mode);
     p = { x: p.x + (to.x - p.x) * a, y: p.y + (to.y - p.y) * a, rot: p.rot + (to.rot - p.rot) * a };
     if (a > .5) col = kf.col;
   }
   return { p, col };
 }
 
-let C, MYTHS, FIXES, ARROWS;
+let C, ROWS, MYTHS, FIXES, ARROWS, ICONS, WALKER, EL;
 function renderAt(t) {
-  const R = reset(t), pm = step(t, P0, .4) * (1 - R), factory = pm < .5;
+  /* act 1: build-in, in reading order */
+  TC.show(EL.top, t, B.top); EL.h1.forEach((l, i) => TC.show(l, t, B.h1[i], .5, 24)); TC.show(EL.dek, t, B.dek);
+  TC.show(EL.hero, t, B.hero, .5, 26);
+  TC.show($('stA'), t, B.status, .35, 8); TC.show(EL.tag, t, B.status, .35, 0);
+  EL.zones.forEach((z, i) => TC.show(z, t, B.zones + i * .08, .35, 10));
+  TC.show(EL.heads, t, B.heads, .35, 8);
+  ROWS.forEach((r, i) => {
+    const s = B.rows + i * B.rowGap; TC.show(r, t, s, .45, 22);
+    TC.drawOn(ARROWS[i], clamp((t - s - .2) / .3));
+    if (ICONS[i]) TC.drawOn(ICONS[i], clamp((t - s - .3) / .45));
+  });
+  TC.show(EL.band, t, B_BAND, .5, 30);
+
+  /* acts 2–3: the lane story */
+  const pm = step(t, P0, .4), factory = pm < .5;
   let nT = 0, nD = 0, nX = 0;
   CARDS.forEach((c, i) => {
-    const { p, col } = cardState(c, t);
-    const dx = col === 'D' && t > .3 && t < P0 ? 1.8 * Math.sin(t * 38 + i * 1.7) : 0;     // jam jitter: the "overloaded" cue
-    c.el.style.transform = `translate(${(p.x + dx).toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(1)}deg)`;
+    const { p, col } = cardState(c, t), a = TC.easeOut(clamp((t - (B.tokens + i * .035)) / .3));
+    const dx = col === 'D' && t > T_STILL + .1 && t < P0 ? 1.8 * Math.sin(t * 38 + i * 1.7) : 0;     // jam jitter: the "overloaded" cue
+    c.el.style.opacity = a.toFixed(3);
+    c.el.style.transform = `translate(${(p.x + dx).toFixed(1)}px,${p.y.toFixed(1)}px) rotate(${p.rot.toFixed(1)}deg) scale(${(.6 + .4 * a).toFixed(3)})`;
     c.el.className = 'tk' + (col === 'D' ? (factory ? ' hot' : ' flow') : col === 'X' ? ' done' : '');
     if (col === 'T') nT++; else if (col === 'D') nD++; else nX++;
   });
   $('cT').textContent = nT; $('cD').textContent = nD; $('cX').textContent = nX;
   $('cD').style.color = nD > 3 ? 'var(--problem-deep)' : 'var(--fix-deep)';
-  let pulse = 0; for (let e = 0; e < EVENTS; e++) { const x = (t - (FLOW0 + e * STEP + .2)) / .3; if (x > 0 && x < 1) pulse = Math.sin(Math.PI * x); }
-  $('cX').style.transform = `scale(${(1 + .28 * pulse * (1 - R)).toFixed(3)})`; $('cX').style.color = mix(C.ink, C.fix, pulse);
-  $('stA').style.opacity = 1 - pm; $('stB').style.opacity = pm;
+  let pulse = 0; for (let e = 0; e < EVENTS; e++) pulse = Math.max(pulse, TC.bump(t, FLOW0 + e * STEP + .2, .3));
+  $('cX').style.transform = `scale(${(1 + .28 * pulse).toFixed(3)})`; $('cX').style.color = mix(C.ink, C.fix, pulse);
+  if (t >= P0) { $('stA').style.opacity = 1 - pm; }
+  $('stB').style.opacity = pm;
+  $('pipe').style.opacity = clamp((t - B.tokens) / .3);
   $('pipe').style.borderColor = mix(C.problem, C.fix, pm); $('pipe').style.borderStyle = factory ? 'dashed' : 'solid';
   $('gate').style.opacity = pm; $('gate').style.transform = `scale(${(.6 + .4 * back(clamp((t - P0) / .35))).toFixed(3)})`;
-  $('chev').style.opacity = clamp((t - (P0 + .5)) / .3) * (1 - R);
-  $('noteA').style.opacity = 1 - pm;
-  $('noteB').style.opacity = clamp((t - (FLOW0 + (EVENTS - 1) * STEP + ROW_LAG + .6)) / .4) * (1 - R);
+  $('chev').style.opacity = clamp((t - (P0 + .5)) / .3);
+  $('arrows').style.opacity = clamp((t - B.tokens) / .3);
+  $('noteA').style.opacity = t < P0 ? clamp((t - B.note) / .4) : 1 - pm;
+  $('noteB').style.opacity = clamp((t - T_NOTE) / .4);
   CONTENT.rows.forEach((_, i) => {
-    const s = FLOW0 + i * STEP + ROW_LAG, nud = clamp((t - s) / .3), lit = step(t, s + .15, .3) * (1 - R);
+    const s = FLOW0 + i * STEP + ROW_LAG, nud = clamp((t - s) / .3), lit = step(t, s + .15, .3);
     ARROWS[i].style.transform = `translateX(${(6 * Math.sin(Math.PI * nud)).toFixed(2)}px)`;
     ARROWS[i].querySelector('path').style.stroke = mix(C.rule, C.fix, lit);
     FIXES[i].style.background = mix(C.fixSoft, C.fix, lit); FIXES[i].style.color = mix(C.fixDeep, C.onFix, lit);
     MYTHS[i].style.color = mix(C.ink, C.muted, lit); MYTHS[i].lastElementChild.style.transform = `scaleX(${lit.toFixed(3)})`;
   });
+
+  /* act 4: a highlight walks the fixes, one row at a time (the text never moves) */
+  const w = Math.max(0, (t - W0) / WALK), k = Math.min(EVENTS - 1, Math.floor(w));
+  const at = i => ({ y: ROWS[i].offsetTop, h: ROWS[i].offsetHeight });
+  const a = at(k), b = at(Math.min(EVENTS - 1, k + 1)), move = k + 1 < EVENTS ? easeIO(clamp((w - k - .55) / .45)) : 0;   // rest .55, glide .45
+  const pos = { y: a.y + (b.y - a.y) * move, h: a.h };
+  WALKER.style.top = (pos.y - 4).toFixed(1) + 'px'; WALKER.style.height = (pos.h + 8).toFixed(1) + 'px';
+  WALKER.style.opacity = (clamp((t - W0) / .3) * (1 - clamp((t - (T_RESET - .3)) / .3))).toFixed(3);
 }
 
 TC.boot({
-  T_END, T_STILL: 0, T_AFTER, T_RESET, renderAt,
+  T_END, T_STILL, T_AFTER, T_RESET, T_BUILD, FADE, renderAt,
   qa: { boxes: '.r, .hero, .fix, .status, .gate, .zl', last: '.band' },
   setup() {
     C = Object.fromEntries([['ink','ink'],['muted','muted'],['fix','fix'],['fixSoft','fix-soft'],['fixDeep','fix-deep'],['onFix','on-fix'],['problem','problem'],['rule','rule']].map(([k, v]) => [k, token(v)]));
-    MYTHS = [...document.querySelectorAll('.myth')]; FIXES = [...document.querySelectorAll('.fix')]; ARROWS = [...document.querySelectorAll('.ar')];
+    ROWS = [...document.querySelectorAll('.r')]; MYTHS = [...document.querySelectorAll('.myth')]; FIXES = [...document.querySelectorAll('.fix')];
+    ARROWS = [...document.querySelectorAll('.ar')]; ICONS = FIXES.map(f => f.querySelector('.ic')); WALKER = document.querySelector('.walk');
+    ARROWS.forEach(TC.prepDraw); ICONS.forEach(TC.prepDraw);
+    EL = { top: document.querySelector('.top'), h1: [...document.querySelectorAll('h1 .l')], dek: document.querySelector('.dek'), hero: document.querySelector('.hero'),
+      tag: document.querySelector('.hero .tag'), zones: [...document.querySelectorAll('.zl')], heads: document.querySelector('.heads'), band: $('band') };
     buildLane();
   },
 });

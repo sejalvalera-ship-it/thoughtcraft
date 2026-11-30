@@ -27,7 +27,7 @@ Re-rendering resets the review flags. A successful render is not proof of visual
 ## Outputs
 | File | Use |
 |---|---|
-| `scene.png` | the post image and the video thumbnail (frame 0) |
+| `scene.png` | the post image, and the custom thumbnail to upload with the MP4 (the video itself opens on an empty stage and builds) |
 | `scene-after.png` | slide 2 of a before/after carousel |
 | `scene@2x.png` | high-resolution still |
 | `scene-phone.png`, `scene-squint.png` | mobile and glance checks (review only) |

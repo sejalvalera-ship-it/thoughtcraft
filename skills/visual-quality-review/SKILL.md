@@ -15,7 +15,7 @@ Read the output and `exports/perception.json`:
 - `scene.png` at full size: hierarchy (headline → hero → supports → takeaway), balance, alignment, empty corners, collisions the checks cannot see (a line through a label, a pill clipped by a card edge).
 - `scene-phone.png`: can you read the headline, the hero and each item title?
 - `scene-squint.png`: only the headline, the hero and the item titles should survive the blur.
-- `<name>-filmstrip.png`: does the story read frame by frame? Does it loop back to frame 0?
+- `<name>-filmstrip.png`: does the story read frame by frame? Does the build-in arrive in reading order, does the walk move one row at a time, and does it fade to an empty stage before looping?
 
 ## 3. Fix, render, look again
 Fix the most important weakness first. Report honestly: what passed, what you inspected, what still looks weak.

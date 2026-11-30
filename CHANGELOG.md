@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+Motion that reads like a story from the first frame.
+- Both templates now run four acts: a build-in from an empty stage in reading order, the problem state (the still), the story,
+  then a highlight that walks the fixes before the board fades to empty, so every GIF loop replays the build.
+- Draw-on lines, arrows and curves; a counter that counts up; optional icons in the comparison template's fix chips.
+- Motion kit: `TC.show`, `TC.enter`, `TC.bump`, `TC.prepDraw`, `TC.drawOn`, `TC.icon`, and `TC.boot({ T_BUILD, FADE })`.
+- Curated Lucide icon set (`components/icons/`, `npm run icons`).
+- The motion check now covers `T_BUILD` → `T_RESET`.
+
 ## 0.2.0 - 2026-11-29
 Phase 1 (visual engine) and most of Phase 2 (motion).
 - Restructured the repository to the target architecture; removed the flat upload, the zip and the author-specific sample.

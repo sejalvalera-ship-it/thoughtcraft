@@ -17,10 +17,13 @@ a sweet spot. Example: "Features sell it. Simplicity keeps it."
 `listTitle`, `items[[title, line]] (3–5)`, `side{ kicker, title, items[], source } | null`, `takeaway`, `source`, `cta`.
 Curve shapes: `TC.shapes.saturating` and `TC.shapes.hump` in `components/charts/curves.js`.
 
-## Motion (≈ 10 s)
-Frame 0: the marker sits in the problem zone (problem readouts, counter in the problem colour) and a ring pulses on the low point.
-Each list item lights in turn; 0.45 s later the marker steps towards the sweet spot. Ends on "Sweet spot", holds, loops.
-`scene-after.png` is the resolved state.
+## Motion (≈ 17 s, four acts)
+1. **Build-in (≈ 4 s):** from an empty stage, in reading order: byline, headline, dek, the chart card (readouts, the two curves draw
+   on, the fatigue zone sweeps in, the counter counts up as the pills fill), the list (the track grows, items arrive), side card, band.
+2. **Problem:** the still frame (`T_STILL`): the marker in the problem zone; a ring pulses twice on the low point as the cue.
+3. **Story:** each list item lights in turn; 0.45 s later the marker steps towards the sweet spot. Ends on "Sweet spot".
+   `scene-after.png` is the resolved state.
+4. **Walk:** a highlight walks the list one item at a time, then the board fades to empty so every GIF loop replays the build.
 
 ## Limits
 Item titles ≤ ~30 characters, lines ≤ ~42; side-card items ≤ ~28. Longer copy fails the layout check: cut words, don't shrink type.
